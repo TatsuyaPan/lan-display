@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>主控连接信息</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
+          sans-serif;
+        color: #f3f1fa;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: transparent;
+      }
+      main {
+        margin: 12px;
+        padding: 10px 14px;
+        color: #f3f1fa;
+        background: #15151fe8;
+        border: 1px solid #3b3745;
+        border-radius: 10px;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      strong {
+        display: block;
+        margin-bottom: 2px;
+        color: #c6c2d2;
+        font-size: 12px;
+      }
+      #capture,
+      #source,
+      #transfer,
+      #health,
+      #peer-details,
+      #addresses {
+        color: #c6c2d2;
+      }
+      #peer-details {
+        overflow-wrap:anywhere;
+        overflow:hidden;
+        max-height:3.2em;
+      }
+      #addresses {
+        margin-top: 3px;
+        overflow: hidden;
+        color: #9f9aaf;
+        font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      @media (max-width: 505px), (max-height: 229px) {
+        main { margin:6px; padding:6px 8px; font-size:12px }
+        #peer-details, #health, #source, footer { display:none }
+      }
+      footer {
+        margin-top: 4px;
+        color: #817c8e;
+        font-size: 11px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <strong>连接信息</strong>
+      <div id="source">采集源：读取中</div>
+      <div id="capture">采集结果：连接中</div>
+      <div id="transfer">上传：等待观看端</div>
+      <div id="health"></div>
+      <div id="peer-details"></div>
+      <div id="addresses"></div>
+      <footer>⌘ / Ctrl + Shift + I 或“主控 → 连接信息”显示/隐藏</footer>
+    </main>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const addresses = JSON.parse(params.get("addresses") || "[]");
+      const port = params.get("port") || "";
+      const sourceLine = document.getElementById("source");
+      const capture = document.getElementById("capture");
+      const transfer = document.getElementById("transfer");
+      const health = document.getElementById("health");
+      const peerDetails = document.getElementById("peer-details");
+      const addressLine = document.getElementById("addresses");
+      if (addresses.length)
+        addressLine.textContent = `端口 ${port} · ${addresses.join(" · ")}`;
+
+      function value(number, suffix = "", digits = 0) {
+        return Number.isFinite(number)
+          ? `${number.toFixed(digits)}${suffix}`
+          : "--";
+      }
+
+      function limitationName(value) {
+        return (
+          { none: "无", cpu: "CPU", bandwidth: "带宽", other: "其他" }[value] ||
+          value ||
+          "未知"
+        );
+      }
+
+      function renderStats(stats) {
+        if (!stats?.capture?.active) {
+          sourceLine.textContent = "采集源：未启动";
+          capture.textContent = "采集结果：未启动";
+          transfer.textContent = "上传：等待画面";
+          health.textContent = "";
+          peerDetails.textContent = "";
+          return;
+        }
+        const source = stats.capture;
+        const sourceInfo = source.source;
+        if (
+          Number.isFinite(sourceInfo?.width) &&
+          Number.isFinite(sourceInfo?.height) &&
+          Number.isFinite(sourceInfo?.dpr)
+        ) {
+          const renderedWidth = Math.round(sourceInfo.width * sourceInfo.dpr);
+          const renderedHeight = Math.round(sourceInfo.height * sourceInfo.dpr);
+          sourceLine.textContent =
+            `采集源 ${value(sourceInfo.width)}×${value(sourceInfo.height)} CSS · ` +
+            `DPR ${value(sourceInfo.dpr, "×", 2)} → ` +
+            `${value(renderedWidth)}×${value(renderedHeight)} px`;
+        } else {
+          sourceLine.textContent = "采集源：读取中";
+        }
+        capture.textContent =
+          `采集结果 ${value(source.width)}×${value(source.height)} px · ` +
+          `目标 ${value(source.targetFps)} fps · 实测 ${value(source.fps)} fps`;
+        const peers = Array.isArray(stats.peers) ? stats.peers : [];
+        const connected = peers.filter((peer) => peer.state === "connected");
+        if (!peers.length) {
+          transfer.textContent = "上传：等待观看端";
+          health.textContent = "";
+          peerDetails.textContent = "";
+          return;
+        }
+        const rate = connected.reduce(
+          (sum, peer) => sum + (Number.isFinite(peer.mbps) ? peer.mbps : 0),
+          0,
+        );
+        transfer.textContent =
+          `上传 ${value(rate, " Mbps", 2)} · ` +
+          `WebRTC 已连接 ${connected.length} / 观看端 ${peers.length}`;
+        const lost = connected.reduce(
+          (sum, peer) => sum + (peer.viewer?.packetsLost || 0),
+          0,
+        );
+        const dropped = connected.reduce(
+          (sum, peer) =>
+            sum + (peer.viewer?.framesDropped || peer.framesDropped || 0),
+          0,
+        );
+        const jitterValues = connected
+          .map((peer) => peer.viewer?.jitter)
+          .filter(Number.isFinite);
+        const rttValues = connected
+          .map((peer) => peer.viewer?.rtt ?? peer.rtt)
+          .filter(Number.isFinite);
+        const jitter = jitterValues.length
+          ? jitterValues.reduce((sum, item) => sum + item, 0) /
+            jitterValues.length
+          : null;
+        const rtt = rttValues.length
+          ? rttValues.reduce((sum, item) => sum + item, 0) / rttValues.length
+          : null;
+        health.textContent =
+          `累计丢帧 ${dropped} · 累计丢包 ${lost} · ` +
+          `抖动 ${value(jitter, " ms")} · RTT ${value(rtt, " ms")}`;
+        // The click-through overlay cannot be scrolled. Cycle through viewers.
+        const index = Math.floor(Date.now() / 5000) % peers.length;
+        const peer = peers[index];
+        const viewer = peer.viewer || {};
+        peerDetails.textContent = (
+          `屏 ${index + 1}/${peers.length}：${value(peer.mbps, " Mbps", 2)} · ` +
+          `${value(peer.width || viewer.width)}×${value(peer.height || viewer.height)} · ` +
+          `${value(peer.fps || viewer.fps)} fps · ` +
+          `${peer.codec || viewer.codec || "编码未知"} · ` +
+          `上限 ${value(peer.maxBitrate / 1000000, " Mbps", 1)} · ` +
+          `丢帧 ${viewer.framesDropped ?? peer.framesDropped ?? "--"} · ` +
+          `丢包 ${viewer.packetsLost ?? "--"} · ` +
+          `抖动 ${value(viewer.jitter, " ms")} · ` +
+          `RTT ${value(viewer.rtt ?? peer.rtt, " ms")} · ` +
+          `限制 ${limitationName(peer.limitation || viewer.limitation)}`
+        );
+      }
+
+      window.connectionInfo.onStats(renderStats);
+    </script>
+  </body>
+</html>

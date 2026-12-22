@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>本机展示 · 实时远控测试</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1b28;color:#f4f8fa;font:16px system-ui;display:grid;min-height:100vh;place-items:center}
+main{width:min(86vw,720px);padding:20px 0;--accent:#84e5c8}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{color:var(--accent);font-weight:600}
+h1{font-size:clamp(28px,6vw,58px);margin:7vh 0 10px}
+p{line-height:1.6;color:#c2cfdf;margin:0 0 4vh}
+time{font-size:clamp(42px,11vw,110px);font-variant-numeric:tabular-nums;color:var(--accent)}
+.track{background:#2d4052;margin:12px 0 5vh;border-radius:5px;overflow:hidden}
+#progress{height:6px;background:var(--accent);transform-origin:left}
+button{cursor:pointer;flex:1;min-height:44px;border:1px solid #536579;background:none;color:inherit;border-radius:10px;font:inherit;padding:4px}
+button[aria-pressed=true]{background:var(--accent);border-color:transparent;color:#0b1b28}
+@media(max-height:450px){h1{margin:2vh 0 0}time{font-size:46px}.track,p{margin-bottom:3vh}}
+</style>
+<main>
+<header><span>本机展示　/　实时远控测试</span><span id="number"></span></header>
+<h1 id="title"></h1>
+<p id="hint"></p>
+<time id="timer">00:00</time>
+<div class="track"><div id="progress"></div></div>
+<footer>
+<button data-display-action="previous">上一页</button>
+<button data-display-action="play">播放</button>
+<button data-display-action="pause">暂停</button>
+<button data-display-action="next">下一页</button>
+</footer>
+</main>
+<script>
+const slides = [
+  ["播放与暂停", "暂停后计时器会停住，点击播放继续计时。", "#84e5c8"],
+  ["切换页面", "在另一台设备的实时画面上点「上一页」或「下一页」。", "#ffcf83"],
+  ["进入全屏", "在控制端点「菜单 → 被控端全屏」。手机上长按右上角可唤出退出按钮。", "#beafff"]
+];
+let page = 0, elapsed = 0, running = true, last = performance.now();
+function update() {
+  const [title, hint, accent] = slides[page];
+  document.querySelector("main").style.setProperty("--accent", accent);
+  document.querySelector("#title").textContent = title;
+  document.querySelector("#hint").textContent = hint;
+  document.querySelector("#number").textContent = (page + 1) + " / " + slides.length;
+  document.querySelector('[data-display-action="play"]').setAttribute("aria-pressed", String(running));
+  document.querySelector('[data-display-action="pause"]').setAttribute("aria-pressed", String(!running));
+}
+for (const button of document.querySelectorAll("button")) button.onclick = () => {
+  const action = button.dataset.displayAction;
+  if (action === "play" || action === "pause") running = action === "play";
+  else page = (page + (action === "next" ? 1 : -1) + slides.length) % slides.length;
+  update();
+};
+update();
+function tick(now) {
+  if (running) elapsed += now - last;
+  last = now;
+  document.querySelector("#timer").textContent = [Math.floor(elapsed / 60000), Math.floor(elapsed / 1000) % 60]
+    .map(n => String(n).padStart(2, "0")).join(":");
+  document.querySelector("#progress").style.transform = "scaleX(" + (elapsed % 10000 / 10000) + ")";
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</html>

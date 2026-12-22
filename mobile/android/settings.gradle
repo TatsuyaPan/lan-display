@@ -1,0 +1,9 @@
+rootProject.name = 'DisplayControl'
+include ':app'
+
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}

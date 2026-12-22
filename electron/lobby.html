@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><link rel="icon" href="/player.svg" />
+  <title>局域网展示台 · 观看</title
+  ><style>
+    body {
+      margin: 0;
+      background: #101827;
+      color: #eef4fc;
+      font: 16px system-ui;
+      display: grid;
+      min-height: 100vh;
+      min-height: 100dvh;
+      box-sizing: border-box;
+      padding: 16px 0;
+      place-items: center;
+    }
+    .box {
+      box-sizing: border-box;
+      width: min(678px, calc(100vw - 32px));
+      padding: clamp(18px, 5vw, 38px);
+      overflow-wrap: anywhere;
+      background: #1b293d;
+      border: 1px solid #34445b;
+      border-radius: 18px;
+    }
+    h1 {
+      font-size: 28px;
+      margin: 0 0 10px;
+    }
+    p {
+      color: #afc0d3;
+    }
+    #rooms[hidden] { display:none }
+    #rooms {
+      display: grid;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .room {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #26374e;
+      padding: 14px;
+      border-radius: 10px;
+    }
+    .room small {
+      display: block;
+      color: #bdcadd;
+      margin-top: 3px;
+    }
+    .room { gap: 10px }
+    #remote-link { text-decoration: none }
+    #remote-link:not([hidden]), button {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      background: linear-gradient(115deg, #2066ea, #1957d4);
+      border: 0;
+      border-radius: 14px;
+      color: white;
+      padding: 0 16px;
+      font: 600 15px system-ui;
+      cursor: pointer;
+    }
+    button:enabled::before {
+      content: "";
+      border-block: 7px solid transparent;
+      border-left: 11px solid currentColor;
+    }
+    button:disabled { background:#344361; color:#bdcadd; cursor:default }
+    button:enabled:active, #remote-link:active { filter:brightness(1.3) }
+  </style>
+  <article class="box">
+    <h1><img alt="" src="/player.svg" width="38" height="38" style="vertical-align:middle;border-radius:9px;margin-right:12px" />局域网展示台</h1>
+    <p id="intro">内容准备好后会出现在下方。</p>
+    <div id="rooms">正在连接…</div>
+    <p id="notice"></p>
+    <a id="remote-link" hidden href="/remote">加入远控房间 →</a>
+  </article>
+  <script type="module">
+    import { recovery, signalSocket } from "/app/recovery.js";
+    const rooms = document.getElementById("rooms");
+    const join = document.getElementById("remote-link");
+    const notice = document.getElementById("notice");
+    const link = recovery({
+      start: signal => signalSocket(signal, link, {receive}),
+      reset: () => { rooms.replaceChildren(); join.hidden = true; document.getElementById("intro").textContent = ""; },
+      notify: text => { notice.textContent = text; },
+    });
+    link.run();
+    function receive(message) {
+      if (message.type !== "rooms") return;
+      link.ready();
+      join.hidden = !message.remoteAvailable;
+      document.getElementById("intro").textContent = message.remoteAvailable
+        ? "已开启远控房间，加入后即可操作实时画面。"
+        : "服务在线。内容准备好后会出现在下方。";
+      notice.textContent = "";
+      rooms.replaceChildren();
+      rooms.hidden = !!message.remoteAvailable && !message.rooms.some(room => room.ready);
+      if (!message.rooms.length) {
+        rooms.textContent = "等待主屏准备展示";
+        return;
+      }
+      for (const room of message.rooms) {
+        const row = document.createElement("div");
+        row.className = "room";
+        const title = document.createElement("div");
+        const name = document.createElement("strong");
+        const small = document.createElement("small");
+        const button = document.createElement("button");
+        name.textContent = room.name;
+        small.textContent = room.ready
+          ? `${room.viewers} 个观看端 · 正在渲染`
+          : "等待内容窗口打开";
+        button.textContent = room.ready ? "观看" : "等待";
+        button.disabled = !room.ready;
+        button.onclick = () => {
+          location.href = `/view?room=${encodeURIComponent(room.id)}`;
+        };
+        title.append(name, small);
+        row.append(title, button);
+        rooms.append(row);
+      }
+    }
+  </script>
+</html>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>局域网展示台</title>
+    <link rel="icon" href="remote/player.svg" />
+    <link rel="stylesheet" href="manager.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="identity">
+          <img src="remote/player.svg" width="52" height="52" alt="" />
+          <div><h1>局域网展示台</h1><p>选择这台设备的用途</p></div>
+        </div>
+
+      </header>
+      <div class="rooms">
+        <section class="content">
+          <button class="room-action" id="allow-control" disabled>
+            <svg class="create-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="3"/><path d="M9 21h6M10 7l5 3-5 3z"/></svg>
+            <svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6 6a9 9 0 1 0 12 0"/></svg>
+            <span id="create-label">创建被控房间</span>
+          </button>
+          <label class="qr-option access-option"><input id="require-code" type="checkbox" />需要控制码</label>
+          <p id="room-help">在这台设备播放，交给其他设备控制。</p>
+          <select id="control-target" aria-label="被控窗口" hidden></select>
+          <div id="room-info" hidden>
+            <div id="room-name"></div>
+            <strong id="control-code" aria-live="polite"></strong>
+            <p id="room-unavailable" role="status" hidden>未找到局域网地址，请连接网络后在下方刷新地址。</p>
+            <div id="invite" hidden>
+              <img id="qr" alt="扫码打开浏览器遥控" />
+              <label class="qr-option"><input id="include-code" type="checkbox" checked />二维码包含控制码</label>
+              <p id="qr-help" aria-live="polite"></p>
+              <select id="room-address" aria-label="房间地址" hidden></select>
+              <button class="secondary" id="copy-room">复制房间地址</button>
+            </div>
+          </div>
+        </section>
+        <section class="content">
+          <button class="room-action secondary" id="scan" aria-expanded="false" aria-controls="search-results">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m16 16 6 6"/></svg>
+            搜索可控房间
+          </button>
+          <p id="search-help">在这台设备遥控同一网络的播放设备。</p>
+          <div id="search-results" hidden>
+            <p id="discovery-status" role="status"></p>
+            <div id="nearby"></div>
+            <details id="manual-panel">
+              <summary id="manual-toggle">手动输入 URL</summary>
+              <form id="manual">
+                <input id="remote-url" required aria-label="远控 URL" placeholder="http://192.168.1.10:12316" />
+                <button id="connect">连接</button>
+              </form>
+            </details>
+            <p id="discovery-message" role="alert"></p>
+            <button id="collapse" class="subtle">收起搜索</button>
+          </div>
+        </section>
+      </div>
+      <section class="content">
+        <div class="section-title">
+          <div>
+            <h2>本机展示</h2>
+            <p>只在本机打开，稍后也能创建房间。</p>
+          </div>
+          <div class="tools">
+            <button id="import-file">打开 ZIP 或 HTML</button>
+            <button class="secondary" id="open-site">打开在线网页</button>
+            <button class="secondary" id="import">导入文件夹</button>
+          </div>
+        </div>
+        <div class="path" hidden>
+          <span>内容</span><strong id="directory">尚未选择</strong>
+        </div>
+        <label class="entry-row" hidden
+          >入口文件<select id="entry" disabled></select
+        ></label>
+        <div class="actions playback" hidden>
+          <button id="open" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>打开内容
+          </button>
+          <button id="fullscreen" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="expand" d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/>
+              <path class="shrink" d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/>
+            </svg><span>内容全屏</span>
+          </button>
+          <button id="reload" class="secondary" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-.5 5M20 4v6h-6"/></svg>重新加载
+          </button>
+          <button id="stop" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>停止渲染
+          </button>
+        </div>
+        <p id="state" role="status" hidden>正在启动服务…</p>
+      </section>
+      <details id="network" class="content">
+        <summary>观看地址与网络设置</summary>
+        <div class="links">
+        <div>
+          <span id="online" class="badge">正在启动</span>
+          <p id="link-help">服务启动后可复制链接，在同一网络的设备打开。</p>
+          <div id="addresses"></div>
+          <div class="port-settings">
+            <label for="port">服务端口</label>
+            <input
+              id="port"
+              type="number"
+              min="1"
+              max="65535"
+              step="1"
+              value="12316"
+            />
+            <button id="apply-port" class="secondary">应用端口</button>
+            <small
+              >默认 12316；运行中切换需确认，旧观看连接会断开。</small
+            >
+          </div>
+        </div>
+        <button id="refresh" class="secondary">刷新地址</button>
+        </div>
+      </details>
+      <footer><button id="quit" class="subtle">退出应用</button></footer>
+    </main>
+    <dialog id="choose-source" aria-labelledby="source-title">
+      <h2 id="source-title">选择被控内容</h2>
+      <div class="actions">
+        <button id="choose-file">打开 ZIP 或 HTML</button>
+        <button id="choose-site">打开在线网页</button>
+        <button class="subtle" id="cancel-source">取消</button>
+      </div>
+    </dialog>
+    <dialog id="site-dialog" aria-labelledby="site-title">
+      <form id="site-form" autocomplete="off">
+        <h2 id="site-title">打开在线网页</h2>
+        <input id="site-url" inputmode="url" aria-label="网页地址" placeholder="https://example.com" spellcheck="false" autofocus required />
+        <p id="site-error" role="alert"></p>
+        <p id="site-hint"></p>
+        <div class="actions">
+          <button id="share-site">打开并创建房间</button>
+          <button class="secondary" id="preview-site">仅本机打开</button>
+          <button class="subtle" type="button" id="cancel-site">取消</button>
+        </div>
+      </form>
+    </dialog>
+    <script src="../node_modules/qrcode-generator/dist/qrcode.js"></script>
+    <script src="manager.js"></script>
+  </body>
+</html>

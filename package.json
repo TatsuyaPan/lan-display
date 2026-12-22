@@ -1,0 +1,92 @@
+{
+  "name": "lan-display",
+  "version": "5.7.3",
+  "productName": "局域网展示台",
+  "private": true,
+  "description": "局域网网页展示与远程控制工具",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/*.cjs",
+    "test:desktop": "node --test tests/discovery.cjs tests/rooms.cjs tests/presentation.cjs tests/desktop-service.cjs tests/input-queue.cjs tests/electron-runtime.cjs tests/recovery.cjs",
+    "test:webrtc": "node --test tests/signaling.cjs tests/webrtc-quality-unit.cjs tests/input-queue.cjs tests/electron-runtime.cjs tests/recovery.cjs",
+    "start": "electron .",
+    "desktop:run": "electron .",
+    "desktop:package:mac": "electron-builder --mac dmg zip --publish never",
+    "desktop:package:win": "electron-builder --win nsis zip --x64 --publish never",
+    "example": "python3 mobile/examples/package.py"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "multicast-dns": "^7.2.5",
+    "qrcode-generator": "2.0.4",
+    "unzipper": "0.12.5",
+    "ws": "^8.23.0"
+  },
+  "devDependencies": {
+    "electron": "^45.3.2",
+    "electron-builder": "^26.18.0",
+    "playwright": "1.65.0"
+  },
+  "build": {
+    "appId": "io.github.tatsuyapan.lan-display",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**",
+      "server/desktop-service.cjs",
+      "server/discovery.cjs",
+      "server/navigation-policy.cjs",
+      "server/signaling.cjs",
+      "webrtc/**",
+      "package.json",
+      "!tests/**",
+      "!scripts/**",
+      "!docs/**",
+      "!node_modules/playwright/**",
+      "!node_modules/playwright-core/**",
+      "LICENSE"
+    ],
+    "mac": {
+      "icon": "build/player.icns",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.business",
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "查找同一局域网的展示台，并允许其他设备发现本机。",
+        "NSBonjourServices": [
+          "_unidt-display._tcp"
+        ]
+      }
+    },
+    "win": {
+      "icon": "build/player.ico",
+      "extraResources": [
+        {
+          "from": "build/player.ico",
+          "to": "player.ico"
+        }
+      ],
+      "target": [
+        "nsis",
+        "zip"
+      ]
+    },
+    "nsis": {
+      "installerIcon": "build/player.ico",
+      "uninstallerIcon": "build/player.ico",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "author": "TatsuyaPan",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TatsuyaPan/lan-display.git"
+  }
+}

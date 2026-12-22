@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="/player.svg">
+<link rel="stylesheet" href="/app/shell.css">
+<title>加入远控房间</title>
+<style>
+  #join { display:grid; place-items:center; height:100%; overflow:auto; grid-template-columns:minmax(0,1fr); padding:16px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)); background:#101827 }
+  #join[hidden], #login [hidden] { display:none }
+  #login { width:min(100%,400px); padding:24px; border-radius:20px; background:#17253c }
+  #login h1 { display:flex; align-items:center; gap:14px; margin:0 0 24px; font-size:24px }
+  #login img { border-radius:11px }
+  #login input, #login button { display:block; width:100%; margin-top:14px; padding:14px; border-radius:12px }
+  #code { letter-spacing:min(.18em, .85vw); font-size:clamp(17px,5.5vw,22px); text-align:center }
+  #pair { background:linear-gradient(100deg,#2066ea,#1957d4); border:none; font-weight:600; border-radius:14px }
+  #pair:enabled:active { filter:brightness(.88) }
+  #pair:disabled { background:#344361; color:#bdcadd; opacity:1 }
+  @media (max-height:390px), (max-width:350px) {
+    #login { padding:16px }
+    #login h1 { font-size:20px; margin-bottom:12px }
+    #login img { width:34px; height:34px }
+    #login input, #login button { margin-top:10px; padding:10px }
+  }
+  @media (max-height:310px) {
+    #join { padding-block:6px }
+    #login { padding-block:10px }
+    #login:has(#credentials:not([hidden])) h1 { display:none }
+    #login input, #login button { margin-top:6px; padding:7px }
+    #notice { margin-top:6px }
+  }
+  #notice:empty { display:none }
+  #notice { color:#adcaff; margin:14px 0 0 }
+</style>
+<main id="app">
+  <section id="join" hidden>
+    <form id="login">
+      <h1><img alt="" src="/player.svg" width="46" height="46">加入远控房间</h1>
+      <div id="credentials" hidden>
+      <label for="code">输入 8 位控制码，查看并操作实时画面</label>
+      <input id="code" type="password" inputmode="numeric" enterkeyhint="go" autocomplete="off" pattern="[0-9]{8}" maxlength="24" required>
+      </div>
+      <button id="pair" hidden disabled>加入房间</button>
+      <p id="notice" role="status"></p>
+    </form>
+  </section>
+</main>
+<script>
+  const code = document.getElementById("code");
+  const pair = document.getElementById("pair");
+  const credentials = document.getElementById("credentials");
+  const notice = document.getElementById("notice");
+  function showPrompt(message = "") {
+    document.getElementById("join").hidden = false;
+    credentials.hidden = pair.hidden = false;
+    pair.textContent = "加入房间";
+    code.required = true;
+    code.value = "";
+    notice.textContent = message;
+  }
+  function showRetry(message) {
+    document.getElementById("join").hidden = false;
+    credentials.hidden = true;
+    code.required = false;
+    code.value = "";
+    notice.textContent = message;
+    pair.hidden = pair.disabled = false;
+    pair.textContent = "重新加入";
+  }
+  function syncPair() {
+    code.value = code.value.replace(/[^0-9]/g, "").slice(0,8);
+    pair.disabled = code.disabled || (!credentials.hidden && code.value.length !== 8);
+  }
+  code.oninput = syncPair;
+  async function join() {
+    if (code.disabled) return;
+    const pin = code.value;
+    code.disabled = pair.disabled = true;
+    notice.textContent = "正在加入房间…";
+    const controller = new AbortController();
+    // Avoid a blank screen on slow networks without flashing a second login form.
+    const pending = setTimeout(() => {
+      document.getElementById("join").hidden = false;
+    }, 450);
+    const timer = setTimeout(() => controller.abort(), 6000);
+    try {
+      const response = await fetch("/remote/pair", {
+        method:"POST", headers:{"X-Display-Join":"direct", ...(pin ? {"X-Display-Code":pin} : {})}, cache:"no-store", signal:controller.signal,
+      });
+      if (!response.ok) {
+        if (response.headers.get("X-Display-Room-State") === "closed")
+          showRetry("播放设备尚未开房或房间已关闭，请开房后重新加入。");
+        else if (response.status === 403) showPrompt(pin ? "控制码无效或房间已关闭" : "");
+        else showRetry("房间暂不可用");
+        return;
+      }
+      const room = response.headers.get("X-Display-Room");
+      const viewer = await import("/app/shell.js");
+      code.value = "";
+      const session = response.headers.get("X-Display-Session");
+      if (!session && !pin) return showPrompt();
+      viewer.startRemote(room, session || pin, !!session);
+    } catch {
+      showRetry("连接失败，请检查房间和网络后重试");
+    } finally {
+      clearTimeout(pending);
+      clearTimeout(timer);
+      code.disabled = false;
+      syncPair();
+    }
+  }
+  document.getElementById("login").onsubmit = event => { event.preventDefault(); join(); };
+  function joinInvitation() {
+    if (location.hash === "#left") {
+      history.replaceState(null, "", location.pathname + location.search);
+      return showRetry("已退出房间");
+    }
+    if (!location.hash.startsWith("#code=")) return join();
+    const match = /^#code=([0-9]{8})$/.exec(location.hash);
+    history.replaceState(null, "", location.pathname + location.search);
+    if (!match) return showPrompt();
+    if (code.disabled) return;
+    code.value = match[1];
+    join();
+  }
+  window.addEventListener("hashchange", joinInvitation);
+  joinInvitation();
+</script>
+</html>

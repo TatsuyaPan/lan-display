@@ -1,0 +1,309 @@
+:root {
+  color-scheme: dark;
+  --edge-top: max(12px, env(safe-area-inset-top));
+  --edge-left: max(12px, env(safe-area-inset-left));
+  --edge-right: max(12px, env(safe-area-inset-right));
+  --edge-bottom: max(12px, env(safe-area-inset-bottom));
+  font-family:
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
+    sans-serif;
+  color: #f3f1fa;
+  background: #080910;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+button,
+input,
+select {
+  color: inherit;
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  border: 1px solid #4b465a;
+  border-radius: 8px;
+  padding: 10px 15px;
+  background: #242431;
+}
+button:hover {
+  background: #353343;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+input,
+select {
+  border: 1px solid #4b465a;
+  border-radius: 8px;
+  padding: 10px;
+  background: #14141d;
+}
+
+.lobby {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  padding: 24px;
+}
+.card {
+  width: min(600px, 100%);
+  padding: 32px;
+  border: 1px solid #383440;
+  border-radius: 16px;
+  background: #16161f;
+}
+.card h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+}
+.card p {
+  color: #bbb6c9;
+  line-height: 1.6;
+}
+.card h2 {
+  margin: 32px 0 12px;
+  font-size: 18px;
+}
+.room {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #383440;
+}
+.room small {
+  display: block;
+  margin-top: 4px;
+  color: #bbb6c9;
+}
+.notice {
+  min-height: 22px;
+  color: #e0d4a0;
+}
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+.video-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  /* This full-viewport input surface receives focus on every remote tap. */
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.video-crop {
+  position: absolute;
+  overflow: hidden;
+}
+.remote-video {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+.viewer-menu-toggle, .viewer-manager {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.viewer-menu-toggle {
+  position: fixed;
+  z-index: 7;
+  top: var(--edge-top);
+  left: var(--edge-left);
+}
+/* Keep controls within the safe area, including short landscape windows. */
+.viewer-manager {
+  position: fixed;
+  z-index: 6;
+  top: calc(var(--edge-top) + 56px);
+  left: var(--edge-left);
+  width: min(390px, calc(100vw - var(--edge-left) - var(--edge-right)));
+  max-height: calc(100vh - var(--edge-top) - var(--edge-bottom) - 56px);
+  max-height: calc(100dvh - var(--edge-top) - var(--edge-bottom) - 56px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 14px;
+  border-radius: 20px;
+  background: #111d31;
+  border: 1px solid #314563;
+  box-shadow: 0 10px 32px #0005;
+}
+.viewer [hidden] { display:none !important }
+.viewer-controls, .host-controls, .viewer-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.controls-title, .viewer-controls label, #sound { grid-column: 1 / -1 }
+.controls-title {
+  padding: 1px 3px 4px;
+  font-size: 15px;
+  color: #f2f6ff;
+}
+.host-controls {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #314563;
+}
+.viewer-controls label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 4px;
+  color: #bdcde6;
+  font-size: 15px;
+}
+.viewer-controls label select { width: 50% }
+.viewer button, .viewer-manager select, .room button {
+  min-width: 0;
+  min-height: 46px;
+  padding: 9px 10px;
+  border-radius: 14px;
+  background-color: #203453;
+  color: #eaf2ff;
+  border: 1px solid transparent;
+  font-weight: 550;
+  -webkit-tap-highlight-color: transparent;
+}
+.viewer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.viewer button svg {
+  pointer-events: none;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.viewer button:focus-visible, .viewer select:focus-visible { outline: 2px solid #98cdff; outline-offset: 1px }
+@media (hover:hover) {
+  .viewer button:enabled:hover { filter: brightness(1.14) }
+}
+.viewer button:enabled:active { filter: brightness(1.3) }
+#manager-toggle {
+  min-height: 46px;
+  padding-inline: 14px;
+  background: #14243be8;
+  border-color: #57729588;
+  box-shadow: 0 3px 12px #0003;
+}
+#resume-display-stream, .room button:enabled {
+  min-width: max-content;
+  padding-inline: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+#resume-display-stream::before, .room button:enabled::before {
+  content: "";
+  border-block: 7px solid transparent;
+  border-left: 11px solid currentColor;
+}
+#manager-toggle[aria-expanded=true], #fullscreen, #stream-feedback button,
+#resume-display-stream, .room button:enabled {
+  background: linear-gradient(115deg, #2066ea, #1957d4);
+  color: white;
+}
+.host-controls button, #info-toggle { color: #a9cfff }
+#return-home { background: #172944; color: #d1e1ff }
+.viewer:has(.host-controls:not([hidden])) #return-home { background:#392435; color:#ffb5bf }
+.viewer-status, #menu-notice { display:block; padding:12px 3px; overflow-wrap:anywhere }
+.viewer-status,
+#health,
+#applied {
+  color: #c6c2d2;
+  font-size: 13px;
+}
+.viewer-info {
+  position: fixed;
+  z-index: 4;
+  top: var(--edge-top);
+  right: var(--edge-right);
+  max-width: min(520px, calc(100vw - var(--edge-left) - var(--edge-right)));
+  max-height: calc(100% - var(--edge-top) - var(--edge-bottom) - 52px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 10px 14px;
+  border: 1px solid #3b3745;
+  border-radius: 10px;
+  background: #15151fe8;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.viewer-info strong {
+  display: block;
+  margin-bottom: 2px;
+  color: #c6c2d2;
+  font-size: 12px;
+}
+
+@media (max-width: 1000px) {
+  .viewer-info {
+    top: auto;
+    bottom: var(--edge-bottom);
+  }
+}
+#stream-feedback:not([hidden]) {
+  width: max-content;
+  max-width: calc(100% - var(--edge-left) - var(--edge-right));
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  display:grid; gap:16px; justify-items:center; text-align:center;
+  background:#131d30ed; padding:20px; border-radius:14px;
+}
+#stream-feedback button { pointer-events:auto }
+#menu-notice { color:#ffe0a3 }
+/* Native WebKit selects otherwise collapse below the adjacent touch targets. */
+.viewer-manager select {
+  font-size: 16px;
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 7px 26px 7px 10px;
+  background-image: linear-gradient(45deg,transparent 50%,currentColor 50%),
+    linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position: right 13px center, right 8px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+@media (max-width: 375px) {
+  .viewer-manager { padding: 10px }
+  .viewer-manager button { font-size: 14px; padding-inline: 5px; gap: 5px }
+  .viewer-manager button svg { width: 18px; height: 18px }
+}
+@media (max-height: 410px) and (min-width: 540px) {
+  .viewer-manager { width:min(660px, calc(100vw - var(--edge-left) - var(--edge-right))); padding:10px }
+  .viewer-controls { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .viewer-controls label, #sound { grid-column:auto }
+  .viewer-controls label select { width:62% }
+  .viewer-controls label { font-size:13px }
+  .viewer-manager button, .viewer-manager select { min-height:44px; font-size:14px }
+  .host-controls { margin-top:9px; padding-top:8px }
+}

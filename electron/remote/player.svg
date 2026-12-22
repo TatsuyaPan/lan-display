@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="blue" x1=".1" y1="0" x2=".7" y2="1">
+      <stop stop-color="#2488ff"/>
+      <stop offset=".6" stop-color="#174bdd"/>
+      <stop offset="1" stop-color="#112595"/>
+    </linearGradient>
+    <mask id="keys">
+      <rect width="1024" height="1024" fill="white"/>
+      <circle cx="758" cy="540" r="55"/>
+      <path d="M727 684h62" stroke="black" stroke-linecap="round" stroke-width="38"/>
+    </mask>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#blue)"/>
+  <g id="player">
+    <path d="M559 670H226Q147 670 147 591V296Q147 217 226 217H712Q791 217 791 296V311M322 793H540" stroke="white" stroke-width="70" stroke-linecap="round" fill="none"/>
+    <path d="M360 341Q360 307 390 325L553 423Q584 442 553 461L390 559Q360 577 360 543Z" fill="white"/>
+    <rect x="643" y="398" width="230" height="437" rx="100" fill="#73f8d6" mask="url(#keys)"/>
+  </g>
+</svg>
