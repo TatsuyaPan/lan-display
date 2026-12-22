@@ -17,5 +17,7 @@ contextBridge.exposeInMainWorld("runtime", {
   refresh: () => ipcRenderer.invoke("runtime:refresh"),
   onStatus: (callback) =>
     ipcRenderer.on("runtime:status", (_event, data) => callback(data)),
+  checkRelease: () => ipcRenderer.invoke("runtime:check-release"),
+  openRelease: () => ipcRenderer.invoke("runtime:open-release"),
   quit: () => ipcRenderer.invoke("runtime:quit"),
 });

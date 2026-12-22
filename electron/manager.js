@@ -7,6 +7,7 @@ function showError(error) {
 function render(data) {
   if (!data) return;
   state = data;
+  if (data.appVersion) $("version").textContent = "当前版本 v" + data.appVersion;
   $("online").textContent = data.online
     ? `服务在线 · ${data.port}`
     : "服务启动失败";
@@ -90,6 +91,30 @@ $("open").onclick = () => window.runtime.open().then(render).catch(showError);
 $("stop").onclick = () => window.runtime.stop().then(render).catch(showError);
 $("reload").onclick = () => window.runtime.reload().catch(showError);
 $("fullscreen").onclick = () => window.runtime.fullscreen().catch(showError);
+$("check-release").onclick = async () => {
+  const check = $("check-release");
+  const status = $("release-status");
+  if (check.disabled) return;
+  check.disabled = true;
+  $("open-release").hidden = true;
+  status.textContent = "正在检查…";
+  try {
+    const { latest, newer } = await window.runtime.checkRelease();
+    status.textContent = newer ? "发现新版本 v" + latest : "当前已是最新版本";
+  } catch {
+    status.textContent = "检查失败，请稍后重试或查看发布页";
+  } finally {
+    check.disabled = false;
+    $("open-release").hidden = false;
+  }
+};
+$("open-release").onclick = async () => {
+  try {
+    await window.runtime.openRelease();
+  } catch {
+    $("release-status").textContent = "无法打开发布页，请检查默认浏览器";
+  }
+};
 $("quit").onclick = () => window.runtime.quit().catch(showError);
 $("refresh").onclick = () =>
   window.runtime.refresh().then(render).catch(showError);

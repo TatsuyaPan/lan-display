@@ -76,6 +76,41 @@ struct ActionButton: View {
     }
 }
 
+private struct VersionSection: View {
+    private let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
+    @State private var checking = false
+    @State private var message: String?
+
+    var body: some View {
+        Section {
+            HStack {
+                Text("当前版本 v" + current).foregroundStyle(.secondary)
+                Spacer()
+                Button(checking ? "正在检查…" : "检查更新") {
+                    checking = true
+                    message = nil
+                    Task {
+                        defer { checking = false }
+                        do {
+                            let latest = try await ReleaseCheck.check(current: current)
+                            message = latest.map { "发现新版本 v" + $0 } ?? "当前已是最新版本"
+                        } catch {
+                            message = "检查失败，请稍后重试或查看发布页"
+                        }
+                    }
+                }
+                .disabled(checking)
+            }
+            if let message {
+                Text(message)
+                Link(destination: ReleaseCheck.page) {
+                    Label("前往发布页", systemImage: "arrow.up.right.square")
+                }
+            }
+        }
+    }
+}
+
 struct DeviceList: View {
     @AppStorage("requireRoomCode") private var requireCode = false
     @StateObject private var search = Discovery()
@@ -272,6 +307,7 @@ struct DeviceList: View {
                     else { Text("遥控同一网络的播放设备。").font(.subheadline).foregroundStyle(Color.primary.opacity(0.65)) }
                 }
                 localSection
+                VersionSection()
             }
             .navigationTitle("展示台远控")
             .navigationBarTitleDisplayMode(.inline)

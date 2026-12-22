@@ -10,9 +10,11 @@
 
 ![Electron 管理窗口](images/manager.png)
 
+管理窗口底部显示当前版本。点「检查更新」查看最新正式版，再点「前往发布页」自行下载安装包。详见[检查更新图解](lan-discovery.md#检查更新)。
+
 ## 2. 导入并打开网页
 
-- **单个 HTML 或 ZIP**。点击「打开 ZIP 或 HTML」，选中文件后会自动打开。可直接选择[演示 ZIP](https://github.com/TatsuyaPan/lan-display/releases/download/v1.0.0/lan-display-1.0.0-demo.zip)。
+- **单个 HTML 或 ZIP**。点击「打开 ZIP 或 HTML」，选中文件后会自动打开。可直接选择[演示 ZIP](https://github.com/TatsuyaPan/lan-display/releases/download/v1.1.0/lan-display-1.1.0-demo.zip)。
 - **在线网页**。点击「打开在线网页」，按需[先在本机登录再开房](lan-discovery.md#远控在线网页)。
 - **网页文件夹**。按下图操作，适合需要频繁修改脚本、图片或样式的项目。
 

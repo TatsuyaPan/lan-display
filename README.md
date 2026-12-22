@@ -12,7 +12,7 @@
 
 ## 快速上手
 
-**[图文教程 · 电脑开房 → 手机扫码 → 翻页与全屏 → 停止共享](docs/lan-discovery.md#使用步骤)** · [下载演示 ZIP](https://github.com/TatsuyaPan/lan-display/releases/download/v1.0.0/lan-display-1.0.0-demo.zip)
+**[图文教程 · 电脑开房 → 手机扫码 → 翻页与全屏 → 停止共享](docs/lan-discovery.md#使用步骤)** · [下载演示 ZIP](https://github.com/TatsuyaPan/lan-display/releases/download/v1.1.0/lan-display-1.1.0-demo.zip)
 
 让手机和电脑接入同一个可信局域网。从 [GitHub Releases](https://github.com/TatsuyaPan/lan-display/releases/latest) 下载适用于 Windows x64、macOS（Apple 芯片）或 Android 的安装包。iPhone 和 iPad 可使用 Safari 加入，原生应用请用 Xcode 构建。
 
@@ -47,13 +47,19 @@ npm start
 - **全屏与连接状态**。在观看端菜单里分别控制本机和播放设备的全屏状态。桌面端按 `Ctrl+Shift+I`（macOS 为 `⌘⇧I`）可查看帧率、码率和丢包情况。
 - **断线恢复**。短时断网时保留观看页，原房间和地址仍有效时会自动重连。更换端口、切换验证方式或重开房间后请重新加入。
 
+### 检查更新
+
+从 v1.1.0 起，在电脑管理窗口或手机应用首页底部点「检查更新」，可以查看是否有新版本。点「前往发布页」后，自行选择安装包并更新。应用不会自动检查、下载或安装。详见[操作截图](docs/lan-discovery.md#检查更新)。
+
+还在用 v1.0.0？请先到 [GitHub 发布页](https://github.com/TatsuyaPan/lan-display/releases/latest) 手动升级。
+
 ### 连不上时
 
 搜索依赖 mDNS。找不到设备时，先检查本地网络权限，再尝试直接打开播放端提供的房间地址，例如 `http://192.168.1.10:12316/remote`。请替换为实际地址，移动端端口会变化。若地址能打开却没有画面，请检查 Wi-Fi 客户端隔离和防火墙是否限制 WebRTC 的 UDP 流量。详见[网络与使用范围](docs/lan-discovery.md#网络与使用范围)。
 
 ## 开发与构建
 
-桌面端和移动端的首个独立版本均为 **1.0.0**。桌面应用和各移动端共用 [观看页](webrtc/) 与 [远控页面](electron/remote/)。[Electron 主进程](electron/main.cjs) 管理窗口和采集，[局域网服务](server/) 负责设备发现、内容服务和信令。
+当前桌面端和移动端版本均为 **1.1.0**。桌面应用和各移动端共用 [观看页](webrtc/) 与 [远控页面](electron/remote/)。[Electron 主进程](electron/main.cjs) 管理窗口和采集，[局域网服务](server/) 负责设备发现、内容服务和信令。
 
 在仓库根目录执行以下命令。测试需要 Python 3、图形桌面以及可用的默认端口 `12316`，请先退出正在运行的展示台。
 

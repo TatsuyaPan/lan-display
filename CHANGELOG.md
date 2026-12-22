@@ -1,5 +1,12 @@
 # 更新日志
 
+## [1.1.0](https://github.com/TatsuyaPan/lan-display/releases/tag/v1.1.0)
+
+- 桌面端、Android 和 iOS 应用新增[检查更新](docs/lan-discovery.md#检查更新)。仅在手动点击时查询最新正式版，点「前往发布页」后可自行选择安装包。应用不会下载或安装更新。
+- [图文操作指南](docs/lan-discovery.md)补充了开房、扫码、翻页、全屏、停止共享和检查更新的操作截图，并说明了手动连接与排障步骤。
+
+v1.0.0 没有检查更新入口，请先从[发布页](https://github.com/TatsuyaPan/lan-display/releases/latest)手动升级。
+
 ## [1.0.0](https://github.com/TatsuyaPan/lan-display/releases/tag/v1.0.0)
 
 局域网展示台首次独立发布，桌面端与移动端统一从 1.0.0 开始，采用 MIT 许可。

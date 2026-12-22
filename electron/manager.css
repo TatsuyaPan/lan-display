@@ -277,7 +277,12 @@ summary { color:#365887; font-weight:600; cursor:pointer }
 .links { padding:0; box-shadow:none; border:0; margin:22px 0 0 }
 #link-help { margin-top:16px }
 .subtle { background:transparent; padding:8px; color:#62748f; font-size:14px }
-footer { justify-content:flex-end; margin-top:6px }
+footer { justify-content:space-between; margin-top:10px; gap:12px; font-size:14px }
+.version-tools { display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; color:#52647e }
+#check-release { color:#164fb9 }
+#open-release { padding:7px 12px }
+#release-status { color:#283e60 }
+#quit { flex:none }
 .qr-option { display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600 }
 .access-option { justify-content:center; margin-top:16px }
 #require-code, #include-code { width:18px; height:18px; accent-color:#1853cf; margin:0 }

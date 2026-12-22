@@ -123,7 +123,15 @@
         <button id="refresh" class="secondary">刷新地址</button>
         </div>
       </details>
-      <footer><button id="quit" class="subtle">退出应用</button></footer>
+      <footer>
+        <div class="version-tools">
+          <span id="version"></span>
+          <button class="subtle" id="check-release">检查更新</button>
+          <span id="release-status" role="status"></span>
+          <button class="secondary" id="open-release" hidden>前往发布页 ↗</button>
+        </div>
+        <button id="quit" class="subtle">退出应用</button>
+      </footer>
     </main>
     <dialog id="choose-source" aria-labelledby="source-title">
       <h2 id="source-title">选择被控内容</h2>

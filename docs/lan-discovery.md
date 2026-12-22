@@ -2,11 +2,11 @@
 
 **第一次使用，试试用手机给电脑上的演示翻页。** 电脑负责播放，手机用系统相机扫码，在浏览器里就能操作。只需在电脑上安装展示台。
 
-[下载应用](https://github.com/TatsuyaPan/lan-display/releases/latest) · [下载演示 ZIP](https://github.com/TatsuyaPan/lan-display/releases/download/v1.0.0/lan-display-1.0.0-demo.zip) · [用应用加入](#用应用加入) · [展示在线网页](#远控在线网页) · [手机做播放端](#用手机独立展示本地文件) · [连接排障](#连接排障)
+[下载应用](https://github.com/TatsuyaPan/lan-display/releases/latest) · [下载演示 ZIP](https://github.com/TatsuyaPan/lan-display/releases/download/v1.1.0/lan-display-1.1.0-demo.zip) · [检查更新](#检查更新) · [用应用加入](#用应用加入) · [展示在线网页](#远控在线网页) · [手机做播放端](#用手机独立展示本地文件) · [连接排障](#连接排障)
 
 ## 使用步骤
 
-把手机和电脑接入**同一个可信局域网**，按系统提示允许本地网络访问。将 `lan-display-1.0.0-demo.zip` 下载到电脑，保留 ZIP 原文件，无需解压。
+把手机和电脑接入**同一个可信局域网**，按系统提示允许本地网络访问。将 `lan-display-1.1.0-demo.zip` 下载到电脑，保留 ZIP 原文件，无需解压。
 
 > 默认免码，能访问房间的设备都可以观看和操作。以下步骤采用控制码验证。图中红色编号标出操作位置，设备名、地址、控制码和二维码仅作示意，请以自己设备上的信息为准。
 
@@ -57,6 +57,20 @@
 
 **为什么要再点一次？** 展示本地文件时，关房会恢复免码观看大厅。点「停止渲染」后，内容窗口关闭，管理窗口重新显示「打开内容」，观看端不再收到画面。在线网页关房后只留在播放设备上。
 
+## 检查更新
+
+**v1.0.0 用户请直接打开[最新发布页](https://github.com/TatsuyaPan/lan-display/releases/latest)升级。** 从 v1.1.0 起，电脑和手机应用都可以手动检查更新。使用浏览器扫码控制时，无需安装或更新控制端应用。
+
+1. 在电脑管理窗口底部或手机应用首页底部，找到「当前版本」，点 ① **检查更新**。只有点击时才会联网查询 GitHub 上的最新正式版。
+2. 若显示「当前已是最新版本」，无需操作。若显示「发现新版本」，点 ② **前往发布页**，系统会打开 GitHub 发布页。检查失败时，可稍后重试或直接查看发布页。
+
+![电脑管理窗口底部，先点检查更新，再点前往发布页](images/updates.png)
+
+<img src="images/mobile-update.png" width="280" alt="iOS 应用首页底部，检查结果下方显示前往发布页">
+
+3. 在发布页的 **Assets** 下自行下载。Windows 选安装版 `setup.exe` 或便携版 `win-x64.zip`，Apple 芯片的 Mac 选 `.dmg`，Android 选 `.apk`。iOS 原生应用需用新版源码在 Xcode 中重新构建。
+4. 结束共享并退出旧版，安装或替换后重新打开应用，在「当前版本」处核对版本号。应用不会自行下载或安装更新。
+
 ## 用应用加入
 
 安装了「展示台远控」的手机和平板可以在应用内扫码，也可以搜索房间。下图为 iOS 模拟器，右图展示没有可用相机时的图片识别入口。Android 上的按钮位置可能略有不同。
@@ -95,7 +109,7 @@
 
 ## 用手机独立展示本地文件
 
-1. 如需限制访问，先在首页开启「需要控制码」。点「打开 ZIP 或 HTML」，选择本地文件或[演示 ZIP](https://github.com/TatsuyaPan/lan-display/releases/download/v1.0.0/lan-display-1.0.0-demo.zip)。
+1. 如需限制访问，先在首页开启「需要控制码」。点「打开 ZIP 或 HTML」，选择本地文件或[演示 ZIP](https://github.com/TatsuyaPan/lan-display/releases/download/v1.1.0/lan-display-1.1.0-demo.zip)。
 2. 如果 ZIP 里有多个 HTML 文件，点「选择页面」切换。选好页面后点「创建被控房间」，让其他设备扫描「房间信息」里的二维码。
 3. **保持应用在前台。** 返回设备列表或切到后台会关闭房间。结束时也可以在「房间信息」中点「关闭房间」。
 

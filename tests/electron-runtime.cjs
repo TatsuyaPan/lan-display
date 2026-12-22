@@ -1788,3 +1788,37 @@ test("online content is private until shared, follows links and accepts WebRTC i
   await manager.waitForSelector("#room-info",{state:"hidden"});
   assert.equal((await publicRoom()).ready,false);
 });
+
+test("manual version check opens only the release page, on a separate click", {timeout:30000}, async t => {
+  const app = await launch(path.join(temp, "release-check"));
+  t.after(() => closeAndAssert(app));
+  const page = await managerWindow(app);
+  page.setDefaultTimeout(5000);
+  const version = await app.evaluate(({app, net, shell}) => {
+    globalThis.releaseRequests = [];
+    globalThis.openedPages = [];
+    net.fetch = async url => {
+      releaseRequests.push(url);
+      if (releaseRequests.length === 1) throw Error("offline");
+      const tag_name = releaseRequests.length === 2 ? "v" + app.getVersion() : "v99.0.0";
+      return Response.json({tag_name, prerelease:false, draft:false, html_url:"https://example.com/"});
+    };
+    shell.openExternal = async url => { openedPages.push(url); };
+    return app.getVersion();
+  });
+  await page.reload();
+  await page.getByText("当前版本 v" + version, {exact:true}).waitFor();
+  assert.deepEqual(await app.evaluate(() => releaseRequests), []);
+  assert.equal(await page.isVisible("#open-release"), false);
+  for (const message of ["检查失败", "当前已是最新版本", "发现新版本 v99.0.0"]) {
+    await page.click("#check-release");
+    await page.locator("#release-status").filter({hasText:message}).waitFor();
+    assert.ok(await page.isEnabled("#check-release"));
+    assert.ok(await page.isVisible("#open-release"));
+  }
+  assert.deepEqual(await app.evaluate(() => releaseRequests),
+    Array(3).fill("https://api.github.com/repos/TatsuyaPan/lan-display/releases/latest"));
+  assert.deepEqual(await app.evaluate(() => openedPages), []);
+  await page.click("#open-release");
+  assert.deepEqual(await app.evaluate(() => openedPages), ["https://github.com/TatsuyaPan/lan-display/releases/latest"]);
+});

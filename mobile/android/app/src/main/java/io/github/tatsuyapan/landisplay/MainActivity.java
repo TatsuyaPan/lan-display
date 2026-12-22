@@ -39,7 +39,7 @@ public class MainActivity extends Activity {
     private EditText address;
 
     private TextView current;
-    private Button reopen, select, enable, clear;
+    private Button reopen, select, enable, clear, checkRelease;
     private boolean busy;
     private static final ExecutorService imports = Executors.newSingleThreadExecutor();
 
@@ -320,7 +320,52 @@ public class MainActivity extends Activity {
         files.addView(reopen);
         files.addView(clear);
         refreshShow();
+        addVersionCard(body);
         setContentView(root);
+    }
+
+    private void addVersionCard(LinearLayout body) {
+        LinearLayout panel = card(body);
+        panel.addView(label("当前版本 v" + BuildConfig.VERSION_NAME, 16));
+        TextView message = label("", 15);
+        message.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        message.setVisibility(View.GONE);
+        Button page = buttons.make("前往发布页", R.drawable.ic_external, SOURCE, () -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(ReleaseCheck.PAGE)));
+            } catch (ActivityNotFoundException | SecurityException e) {
+                message.setText("无法打开发布页，请检查默认浏览器");
+            }
+        });
+        page.setVisibility(View.GONE);
+        checkRelease = buttons.make("检查更新", R.drawable.ic_refresh, UTILITY, () -> {
+            checkRelease.setEnabled(false);
+            page.setVisibility(View.GONE);
+            message.setVisibility(View.VISIBLE);
+            message.setText("正在检查…");
+            new Thread(() -> {
+                String result;
+                try {
+                    AppVersion latest = ReleaseCheck.latest();
+                    result = latest.compareTo(new AppVersion(BuildConfig.VERSION_NAME)) > 0
+                            ? "发现新版本 " + latest : "当前已是最新版本";
+                } catch (IOException | org.json.JSONException | IllegalArgumentException e) {
+                    result = "检查失败，请稍后重试或查看发布页";
+                }
+                String text = result;
+                runOnUiThread(() -> {
+                    if (isDestroyed() || isFinishing()) return;
+                    checkRelease.setEnabled(true);
+                    message.setText(text);
+                    page.setVisibility(View.VISIBLE);
+                    if (resumed) page.post(() -> page.requestRectangleOnScreen(
+                            new android.graphics.Rect(0, 0, page.getWidth(), page.getHeight())));
+                });
+            }, "check-release").start();
+        });
+        panel.addView(checkRelease);
+        panel.addView(message);
+        panel.addView(page);
     }
 
     @Override protected void onResume() {

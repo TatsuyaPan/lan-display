@@ -25,6 +25,7 @@
 		D83ECEF377D2BDB3637374C8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FFF7F32C7F5EA5073C5B32D0 /* Assets.xcassets */; };
 		A4470375FB416C12C961CBB8 /* RoomScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 872BBFA81BA13291A675D2B8 /* RoomScanner.swift */; };
 		EBC8FAC4538F84ECE743861C /* Address.swift in Sources */ = {isa = PBXBuildFile; fileRef = 982D41BE24E4D7C2245389CC /* Address.swift */; };
+		413120FC25A6D5E913293847 /* ReleaseCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86584EAC9A63334512133442 /* ReleaseCheck.swift */; };
 		EC62DBEF340D788637A40422 /* LocalShow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94A0EEA1E959FB724497C578 /* LocalShow.swift */; };
 		F48EB8E8B2BDEE4CE8AFAFF1 /* touch.js in Resources */ = {isa = PBXBuildFile; fileRef = 6EF1A3F42DC53BA9F5768BF2 /* touch.js */; };
 		F9E9A8F2A6AB28A414392C22 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 0C8C8038BB2885631BECE58C /* ZIPFoundation */; };
@@ -56,6 +57,7 @@
 		94A0EEA1E959FB724497C578 /* LocalShow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LocalShow.swift; sourceTree = "<group>"; };
 		872BBFA81BA13291A675D2B8 /* RoomScanner.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RoomScanner.swift; sourceTree = "<group>"; };
 		982D41BE24E4D7C2245389CC /* Address.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Address.swift; sourceTree = "<group>"; };
+		86584EAC9A63334512133442 /* ReleaseCheck.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReleaseCheck.swift; sourceTree = "<group>"; };
 		A81FEE9D46BB84AA16F16AAD /* shell.css */ = {isa = PBXFileReference; includeInIndex = 1; path = shell.css; sourceTree = "<group>"; };
 		C3461E5953D0102448B798BD /* ConnectionTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ConnectionTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C4F6FA43ADB6D3179220A9B2 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -91,6 +93,7 @@
 			children = (
 				872BBFA81BA13291A675D2B8 /* RoomScanner.swift */,
 				982D41BE24E4D7C2245389CC /* Address.swift */,
+				86584EAC9A63334512133442 /* ReleaseCheck.swift */,
 				14410F2C171B59D65990E00E /* Discovery.swift */,
 				EF80065268891BEAF0EDB8D6 /* DisplayControl.swift */,
 				C4F6FA43ADB6D3179220A9B2 /* Info.plist */,
@@ -273,6 +276,7 @@
 			files = (
 				A4470375FB416C12C961CBB8 /* RoomScanner.swift in Sources */,
 				EBC8FAC4538F84ECE743861C /* Address.swift in Sources */,
+				413120FC25A6D5E913293847 /* ReleaseCheck.swift in Sources */,
 				09A8DF6A4AB86FA3DF037EBE /* Discovery.swift in Sources */,
 				3CFC764B97FB3B8A54F466C9 /* DisplayControl.swift in Sources */,
 				1F71AB41BBCFCE4ADBEF123C /* RemoteSession.swift in Sources */,
@@ -436,12 +440,12 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = DisplayControl/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = io.github.tatsuyapan.landisplay;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
@@ -455,12 +459,12 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = DisplayControl/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = io.github.tatsuyapan.landisplay;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;

@@ -21,3 +21,21 @@ assert(allowsNavigation(from: site, to: next, online: true))
 assert(!allowsNavigation(from: site, to: next, online: false))
 assert(!allowsNavigation(from: site, to: URL(string:"file:///tmp/test")!, online: true))
 assert(!allowsNavigation(from: site, to: URL(string:"https://user:pass@example.org/")!, online: true))
+
+func checkVersions() throws {
+    func newer(_ tag: String, prerelease: Bool = false, draft: Bool = false) throws -> String? {
+        let data = try JSONSerialization.data(withJSONObject: ["tag_name": tag, "prerelease": prerelease, "draft": draft])
+        return try ReleaseCheck.newerVersion(in: data, current: "1.9.5")
+    }
+    for (tag, expected) in [("v1.10.0", "1.10.0"), ("1.9.6", "1.9.6"), ("v1.9.5", nil),
+                            ("v1.8.99", nil), ("v2.0.0", "2.0.0")] {
+        let result = try newer(tag)
+        precondition(result == expected)
+    }
+    for tag in ["v1.2.3-beta", "1.2", "1..3", "invalid"] {
+        do { _ = try newer(tag); fatalError(tag) } catch {}
+    }
+    do { _ = try newer("v9.0.0", prerelease: true); fatalError("prerelease") } catch {}
+    do { _ = try newer("v9.0.0", draft: true); fatalError("draft") } catch {}
+}
+try checkVersions()

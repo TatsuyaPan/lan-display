@@ -3,6 +3,8 @@ const {
   BrowserWindow,
   dialog,
   ipcMain,
+  net,
+  shell,
   powerSaveBlocker,
   session,
   Menu,
@@ -11,6 +13,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { createDesktopService } = require("../server/desktop-service.cjs");
 const { keepNavigationInFrame } = require("../server/navigation-policy.cjs");
+const { checkRelease, releasesPage } = require("./releases.cjs");
 const { appendInput } = require("./input-queue.cjs");
 
 // Use an unpacked ICO for the Windows shell, including small taskbar sizes.
@@ -136,6 +139,7 @@ function runtimeStatus(extra = {}) {
   const sharingSite = !!onlineHost && controlled === contentWindow;
   return {
     ...status,
+    appVersion: app.getVersion(),
     content: onlineHost ? {site: onlineHost} : status.content,
     ...(onlineHost ? {entries: []} : {}),
     sharingSite,
@@ -1473,6 +1477,9 @@ app.whenReady().then(async () => {
   handle("runtime:copy", (text) =>
     require("electron").clipboard.writeText(String(text || "")),
   );
+  handle("runtime:check-release", () => checkRelease(app.getVersion(), (url, options) => net.fetch(url, options)));
+  // Only the manager may open this fixed page. No URL from the renderer or API is used.
+  handle("runtime:open-release", () => shell.openExternal(releasesPage));
   handle("runtime:quit", () => app.quit());
   handle("runtime:refresh", () => {
     publishStatus();
