@@ -4,7 +4,7 @@
 
 网页只在播放设备上运行。局域网展示台通过 WebRTC 把画面传给各个观看端，再把操作送回播放设备。所有人看到同一页、同一个计时器和同一组交互结果。观看端无需复制网页文件或安装应用，局域网内无需另搭服务器。
 
-[快速上手](#快速上手) · [房间与扫码](docs/lan-discovery.md) · [桌面操作与排障](docs/electron-usage.md) · [通信协议](docs/electron-runtime.md) · [MIT 许可](LICENSE)
+[下载最新版本](https://github.com/TatsuyaPan/lan-display/releases/latest) · [快速上手](#快速上手) · [房间与扫码](docs/lan-discovery.md) · [桌面操作与排障](docs/electron-usage.md) · [通信协议](docs/electron-runtime.md) · [MIT 许可](LICENSE)
 
 | 播放端 · 创建或搜索房间 | 控制端 · 浏览器内远程翻页 |
 | --- | --- |
@@ -12,7 +12,9 @@
 
 ## 快速上手
 
-准备一台 Windows 或 macOS 电脑，安装 Node.js 22.12 或更高版本和 npm。手机和电脑接入同一个可信局域网。
+让手机和电脑接入同一个可信局域网。从 [GitHub Releases](https://github.com/TatsuyaPan/lan-display/releases/latest) 下载适用于 Windows x64、macOS（Apple 芯片）或 Android 的安装包。安装后可直接启动。iPhone 和 iPad 可使用 Safari 加入，原生应用请用 Xcode 构建。
+
+如需从源码启动桌面端，请安装 Node.js 22.12 或更高版本和 npm，然后执行以下命令。
 
 ```sh
 git clone https://github.com/TatsuyaPan/lan-display.git
@@ -47,7 +49,7 @@ npm start
 
 ## 开发与构建
 
-桌面端版本为 **5.7.3**，移动端版本为 **1.14**。桌面应用和各移动端共用 [观看页](webrtc/) 与 [远控页面](electron/remote/)。[Electron 主进程](electron/main.cjs) 管理窗口和采集，[局域网服务](server/) 负责设备发现、内容服务和信令。
+桌面端和移动端的首个独立版本均为 **1.0.0**。桌面应用和各移动端共用 [观看页](webrtc/) 与 [远控页面](electron/remote/)。[Electron 主进程](electron/main.cjs) 管理窗口和采集，[局域网服务](server/) 负责设备发现、内容服务和信令。
 
 在仓库根目录执行以下命令。测试需要 Python 3、图形桌面以及可用的默认端口 `12316`，请先退出正在运行的展示台。
 

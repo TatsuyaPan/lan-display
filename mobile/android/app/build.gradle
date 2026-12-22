@@ -11,8 +11,8 @@ android {
         applicationId 'io.github.tatsuyapan.landisplay'
         minSdk 26
         targetSdk 36
-        versionCode 15
-        versionName "1.14"
+        versionCode 1
+        versionName "1.0.0"
     }
 }
 

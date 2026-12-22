@@ -1,6 +1,6 @@
 {
   "name": "lan-display",
-  "version": "5.7.3",
+  "version": "1.0.0",
   "productName": "局域网展示台",
   "private": true,
   "description": "局域网网页展示与远程控制工具",
